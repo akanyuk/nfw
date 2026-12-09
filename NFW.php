@@ -1,4 +1,6 @@
 <?php
+require_once dirname(__FILE__) . '/helpers/media_security.php';
+
 /**
  * @var string $foo
  **/
@@ -754,7 +756,7 @@ class NFW {
 
         $path = str_replace('//', '/', $class . '/' . NFW::i()->current_controler . '/' . $filename);
         foreach ($this->include_paths as $i) {
-            if (file_exists($i . 'templates/' . $path)) {
+            if (file_exists($i . 'templates/' . $path) && nfw_template_path_is_safe($i . 'templates', $path)) {
                 return $i . 'templates/' . $path;
             }
         }
@@ -762,7 +764,7 @@ class NFW {
         // Try to find template without `controler` subfolder
         $path = str_replace('//', '/', $class . '/' . $filename);
         foreach ($this->include_paths as $i) {
-            if (file_exists($i . 'templates/' . $path)) {
+            if (file_exists($i . 'templates/' . $path) && nfw_template_path_is_safe($i . 'templates', $path)) {
                 return $i . 'templates/' . $path;
             }
         }

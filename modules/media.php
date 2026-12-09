@@ -1,5 +1,7 @@
 <?php
 
+require_once dirname(__DIR__) . '/helpers/media_security.php';
+
 /**
  * @desc Модуль работы с изображениями и файлами
  */
@@ -284,6 +286,11 @@ class media extends active_record {
             $this->record['basename'] = preg_replace('/[^a-zA-Z0-9.]/', '_', $this->record['basename']);
         } else {
             $this->record['basename'] = $file['name'];
+        }
+
+        if (!nfw_media_upload_basename_allowed($this->record['basename'], (bool) $this->session['secure_storage'])) {
+            $this->error($lang_media['Errors']['Wrong_file_type'], __FILE__, __LINE__);
+            return false;
         }
 
         if (!$this->session['secure_storage'] && file_exists($this->storage_path . '/' . $this->session['owner_class'] . '/' . $this->record['basename'])) {
@@ -855,12 +862,9 @@ class media extends active_record {
             return false;
         }
 
-        if (isset($this->session['records-template'])) {
+        $tpl = 'records.js';
+        if (isset($this->session['records-template']) && nfw_media_records_template_allowed($this->session['records-template'])) {
             $tpl = $this->session['records-template'];
-        } elseif (isset($_GET['tpl'])) {
-            $tpl = $_GET['tpl'];
-        } else {
-            $tpl = 'records.js';
         }
 
         $content = $this->renderAction(array('session' => $this->session, 'records' => $this->getSessionFiles()), $tpl);
