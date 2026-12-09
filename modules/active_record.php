@@ -62,7 +62,7 @@ abstract class active_record extends base_module {
 	    	return false;
 		}
 	    if (!NFW::i()->db->num_rows($result)) {
-	    	$this->error('Record not found ('.$id.')', __FILE__, __LINE__);
+	    	$this->error('Record not found ('.intval($id).')', __FILE__, __LINE__);
 	    	return false;
 	    }
 	    $this->db_record = $this->record = NFW::i()->db->fetch_assoc($result);

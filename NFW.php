@@ -1,5 +1,6 @@
 <?php
 require_once dirname(__FILE__) . '/helpers/media_security.php';
+require_once dirname(__FILE__) . '/helpers/request_security.php';
 
 /**
  * @var string $foo
@@ -166,7 +167,12 @@ class NFW {
         }
 
         if (!$this->absolute_path) {
-            $this->absolute_path = ((isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] && $_SERVER['HTTPS'] != 'off') ? 'https://' : 'http://') . $_SERVER['HTTP_HOST'];
+            $scheme = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] && $_SERVER['HTTPS'] != 'off') ? 'https' : 'http';
+            $this->absolute_path = nfw_site_url(
+                isset($this->cfg['site_url']) ? $this->cfg['site_url'] : '',
+                $scheme,
+                isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'localhost'
+            );
         }
 
         // We need a assets main folder

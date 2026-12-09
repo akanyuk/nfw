@@ -5,10 +5,6 @@
  */
 class users extends active_record {
     static $action_aliases = array(
-        'read' => array(
-            array('module' => 'users', 'action' => 'admin'),
-            array('module' => 'users', 'action' => 'ip2geo'),
-        ),
         'update' => array(
             array('module' => 'users', 'action' => 'admin'),
             array('module' => 'users', 'action' => 'insert'),

@@ -16,8 +16,9 @@ $(document).ready(function(){
 	var f = $('form[id="login"]');
 	f.activeForm({
 		success: function(response) {
-			<?php if (isset($login_options['redirect']) && $login_options['redirect']):?>
-			window.location.href = '<?php echo $login_options['redirect']?>';
+			<?php $redirect = nfw_safe_local_path(isset($login_options['redirect']) ? $login_options['redirect'] : ''); ?>
+			<?php if ($redirect !== ''): ?>
+			window.location.href = <?php echo json_encode($redirect) ?>;
 			<?php else: ?>
 			if (response.redirect) {
 				window.location.href = response.redirect;

@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__) . '/helpers/request_security.php';
 
 /**
  * @desc Модуль записи логов.
@@ -131,23 +132,47 @@ class logs extends base_module {
         }
 
         if (isset($filter['poster']) && $filter['poster']) {
-            $where[] = is_array($filter['poster']) ? 'l.poster IN (' . implode(',', $filter['poster']) . ')' : 'l.poster = ' . intval($filter['poster']);
+            if (is_array($filter['poster'])) {
+                $posters = nfw_sql_int_in($filter['poster']);
+                if ($posters !== '') {
+                    $where[] = 'l.poster IN (' . $posters . ')';
+                }
+            } else {
+                $where[] = 'l.poster = ' . intval($filter['poster']);
+            }
         }
 
         if (isset($filter['message'])) {
-            $where[] = 'l.message = \'' . $filter['message'] . '\'';
+            $where[] = 'l.message = \'' . NFW::i()->db->escape($filter['message']) . '\'';
         }
 
         if (isset($filter['additional'])) {
-            $where[] = is_array($filter['additional']) ? 'l.additional IN (' . implode(',', $filter['additional']) . ')' : 'l.additional = \'' . $filter['additional'] . '\'';
+            if (is_array($filter['additional'])) {
+                $additional = array();
+                foreach ($filter['additional'] as $value) {
+                    $additional[] = '\'' . NFW::i()->db->escape($value) . '\'';
+                }
+                if (!empty($additional)) {
+                    $where[] = 'l.additional IN (' . implode(',', $additional) . ')';
+                }
+            } else {
+                $where[] = 'l.additional = \'' . NFW::i()->db->escape($filter['additional']) . '\'';
+            }
         }
 
         if (isset($filter['kind']) && $filter['kind']) {
-            $where[] = is_array($filter['kind']) ? 'l.kind IN (' . implode(',', $filter['kind']) . ')' : 'l.kind= ' . intval($filter['kind']);
+            if (is_array($filter['kind'])) {
+                $kinds = nfw_sql_int_in($filter['kind']);
+                if ($kinds !== '') {
+                    $where[] = 'l.kind IN (' . $kinds . ')';
+                }
+            } else {
+                $where[] = 'l.kind= ' . intval($filter['kind']);
+            }
         }
 
         if (isset($filter['ip'])) {
-            $where[] = 'l.ip = \'' . $filter['ip'] . '\'';
+            $where[] = 'l.ip = \'' . NFW::i()->db->escape($filter['ip']) . '\'';
         }
 
         $where_str = count($where) ? ' WHERE ' . implode(' AND ', $where) : '';
